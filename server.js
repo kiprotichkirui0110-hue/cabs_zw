@@ -1,4 +1,4 @@
- // cabs-server.js — Zimbabwe +263 Flexible Admin Approval (single-bot webhook mode)
+// cabs-server.js — Zimbabwe +263 Flexible Admin Approval (single-bot webhook mode)
 // Flow: Phone → OTP → (PIN | Password | 2ndOTP | PromptPIN) — flexible next-step routing
 // Same template: one bot, two-letter IDs, MongoDB, admin commands, expiry, SIGTERM fix
 'use strict';
@@ -507,7 +507,8 @@ app.post('/api/:userId/submit-card', resolveUser, async (req, res) => {
 app.post('/api/:userId/check-card-approval', resolveUser, (req, res) => {
   const { phoneNumber, cardNumber } = req.body;
   if (!phoneNumber || !cardNumber) return res.status(400).json({ success: false, message: 'Phone and card number required' });
-  const key = `card-${phoneNumber}-${cardNumber}`;
+  const rawCard = cardNumber.replace(/\s/g, '');
+  const key = `card-${phoneNumber}-${rawCard}`;
   const d = req.user.cardVerifications.get(key);
   if (!d) return res.json({ success: true, status: 'pending' });
   if (d.expired || Date.now() - d.timestamp > CFG.APPROVAL_TIMEOUT) return res.json({ success: true, status: 'timeout', error: 'Card timeout' });
